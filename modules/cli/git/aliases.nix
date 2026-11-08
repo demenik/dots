@@ -32,11 +32,23 @@
           if [ -n "$(git branch -r --contains "$1")" ]; then
             read -r -p "Commit $1 was already pushed, rewrite history anyway? [y/N] " answer
             case "$answer" in
-              [yY] | [yY][eE][sS]) ;;
-              *) exit 1 ;;
+            [yY] | [yY][eE][sS]) ;;
+            *) exit 1 ;;
             esac
           fi
           git commit --fixup "$1"
+
+          # --autostash cannot stash intent-to-add entries, so untrack them
+          # during the rebase and register them again afterwards
+          ita=()
+          while IFS= read -r -d "" path; do
+            ita+=("$path")
+          done < <(git diff --name-only -z --diff-filter=A)
+          if [ "''${#ita[@]}" -gt 0 ]; then
+            git rm --cached --quiet -- "''${ita[@]}"
+            trap 'git add --intent-to-add -- "''${ita[@]}"' EXIT
+          fi
+
           GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash --autostash "$1~1"
         '';
       });
