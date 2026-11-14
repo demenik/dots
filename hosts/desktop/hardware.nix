@@ -168,6 +168,10 @@ in {
     };
 
     swapDevices = [{device = "/dev/disk/by-label/SWAP";}];
+    zramSwap = {
+      enable = true;
+      memoryPercent = 50;
+    };
 
     nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
     hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
