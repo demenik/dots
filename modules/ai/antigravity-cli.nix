@@ -38,21 +38,16 @@
     ...
   }: let
     utils = import ./.utils.nix {inherit pkgs lib config;};
-
-    antigravity-cli-wrapped = pkgs.symlinkJoin {
-      name = "antigravity-cli-wrapped";
-      paths = [pkgs.antigravity-cli];
-      nativeBuildInputs = [pkgs.makeWrapper];
-      postBuild = ''
-        wrapProgram "$out/bin/agy" \
-          --prefix PATH : ${pkgs.lib.makeBinPath [pkgs.nodejs]} \
-          ${builtins.concatStringsSep " " utils.wrapperArgs}
-      '';
-    };
   in {
     home.packages = [
       pkgs.antigravity-ide
-      antigravity-cli-wrapped
+      (utils.mkWrappedPackage {
+        package = pkgs.antigravity-cli;
+        binName = "agy";
+        extraWrapperArgs = [
+          "--prefix PATH : ${pkgs.lib.makeBinPath [pkgs.nodejs]}"
+        ];
+      })
     ];
 
     home.file = lib.mkMerge [

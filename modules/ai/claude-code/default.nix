@@ -21,17 +21,6 @@
     ...
   }: let
     utils = import ../.utils.nix {inherit pkgs lib config;};
-
-    claude-code-wrapped = pkgs.symlinkJoin {
-      name = "claude-code-wrapped";
-      version = pkgs.claude-code.version;
-      paths = [pkgs.claude-code];
-      buildInputs = [pkgs.makeWrapper];
-      postBuild = ''
-        wrapProgram "$out"/bin/claude \
-          ${builtins.concatStringsSep " " utils.wrapperArgs}
-      '';
-    };
   in {
     imports = [./tmux-status.nix];
 
@@ -41,7 +30,10 @@
 
     programs.claude-code = {
       enable = true;
-      package = claude-code-wrapped;
+      package = utils.mkWrappedPackage {
+        package = pkgs.claude-code;
+        binName = "claude";
+      };
 
       settings = {
         editorMode = "vim";

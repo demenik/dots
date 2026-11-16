@@ -11,16 +11,6 @@
     ...
   }: let
     utils = import ./.utils.nix {inherit pkgs lib config;};
-
-    omp-wrapped = pkgs.symlinkJoin {
-      name = "omp-wrapped";
-      paths = [inputs.omp.packages.${pkgs.system}.omp];
-      buildInputs = [pkgs.makeWrapper];
-      postBuild = ''
-        wrapProgram "$out"/bin/omp \
-          ${builtins.concatStringsSep " " utils.wrapperArgs}
-      '';
-    };
   in {
     imports = [inputs.omp.homeManagerModules.default];
 
@@ -34,7 +24,7 @@
 
     programs.omp = {
       enable = true;
-      package = omp-wrapped;
+      package = utils.mkWrappedPackage {package = inputs.omp.packages.${pkgs.system}.omp;};
 
       settings = {
         startup.quiet = true;

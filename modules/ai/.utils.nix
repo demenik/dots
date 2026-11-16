@@ -51,6 +51,26 @@
     )
     uniqueEnvs;
 
+  mkWrappedPackage = {
+    package,
+    binName ? null,
+    extraWrapperArgs ? [],
+  }: let
+    actualBinName =
+      if binName != null
+      then binName
+      else package.pname or package.name;
+  in
+    pkgs.symlinkJoin {
+      name = "${actualBinName}-wrapped";
+      paths = [package];
+      buildInputs = [pkgs.makeWrapper];
+      postBuild = ''
+        wrapProgram "$out/bin/${actualBinName}" \
+          ${builtins.concatStringsSep " " (wrapperArgs ++ extraWrapperArgs)}
+      '';
+    };
+
   # Bridge an `ai.mcp.<name>` entry to the shape home-manager's `lib.hm.mcp`
   # helpers expect: scalar command plus args list, and env as file-ref
   # submodules (`{ file = path; }`) or literal strings.

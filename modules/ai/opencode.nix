@@ -10,16 +10,6 @@
     ...
   }: let
     utils = import ./.utils.nix {inherit pkgs lib config;};
-
-    opencode-wrapped = pkgs.symlinkJoin {
-      name = "opencode-wrapped";
-      paths = [pkgs.opencode];
-      buildInputs = [pkgs.makeWrapper];
-      postBuild = ''
-        wrapProgram "$out"/bin/opencode \
-          ${builtins.concatStringsSep " " utils.wrapperArgs}
-      '';
-    };
   in {
     home.file = utils.mkSkillDirLinks ".config/opencode/skills";
 
@@ -27,7 +17,7 @@
 
     programs.opencode = {
       enable = true;
-      package = opencode-wrapped;
+      package = utils.mkWrappedPackage {package = pkgs.opencode;};
 
       tui = {
         theme = "system";

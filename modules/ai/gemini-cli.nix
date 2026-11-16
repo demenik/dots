@@ -26,19 +26,16 @@
       '';
 
     utils = import ./.utils.nix {inherit pkgs lib config;};
-
-    gemini-cli-wrapped = pkgs.symlinkJoin {
-      name = "gemini-cli-wrapped";
-      paths = [pkgs.gemini-cli];
-      buildInputs = [pkgs.makeWrapper];
-      postBuild = ''
-        wrapProgram "$out"/bin/gemini \
-          --run 'export NODE_OPTIONS="--require ${setTitle} $${NODE_OPTIONS:-}"' \
-          ${builtins.concatStringsSep " " utils.wrapperArgs}
-      '';
-    };
   in {
-    home.packages = [gemini-cli-wrapped];
+    home.packages = [
+      (utils.mkWrappedPackage {
+        package = pkgs.gemini-cli;
+        binName = "gemini";
+        extraWrapperArgs = [
+          ''--run 'export NODE_OPTIONS="--require ${setTitle} $''${NODE_OPTIONS:-}"' ''
+        ];
+      })
+    ];
 
     home.file = lib.mkMerge [
       {
