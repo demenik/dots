@@ -15,7 +15,7 @@
     ../default.nix
     ../../modules/system/boot/lanzaboote.nix
     ../../modules/greeter/greetd/noctalia-greeter.nix
-    ../../modules/programs/coolercontrol.nix
+    ../../modules/programs/coolercontrol
 
     ../../modules/programs/gaming/steam.nix
     ../../modules/programs/gaming/klips.nix

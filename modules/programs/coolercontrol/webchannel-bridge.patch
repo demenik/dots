@@ -1,0 +1,42 @@
+--- a/main_window.cpp
++++ b/main_window.cpp
+@@ -31,6 +31,8 @@
+ #include <QWebEngineDownloadRequest>
+ #include <QWebEngineFullScreenRequest>
+ #include <QWebEngineNewWindowRequest>
++#include <QWebEngineScript>
++#include <QWebEngineScriptCollection>
+ #include <QWebEngineSettings>
+ #include <QWebEngineView>
+ #include <QWizardPage>
+@@ -178,6 +180,30 @@
+           });
+   m_channel->registerObject("ipc", m_ipc);
+   m_page->setWebChannel(m_channel);
++  // Newer QtWebEngine refuses qrc: scripts on the https daemon page, so the UI
++  // cannot load qwebchannel.js itself. Inject it and expose window.ipc instead.
++  QFile webChannelJs(QStringLiteral(":/qtwebchannel/qwebchannel.js"));
++  if (webChannelJs.open(QIODevice::ReadOnly)) {
++    QWebEngineScript bridge;
++    bridge.setName(QStringLiteral("coolercontrol-ipc-bridge"));
++    bridge.setInjectionPoint(QWebEngineScript::DocumentCreation);
++    bridge.setWorldId(QWebEngineScript::MainWorld);
++    bridge.setRunsOnSubFrames(false);
++    bridge.setSourceCode(QString::fromUtf8(webChannelJs.readAll()) % QStringLiteral(R"js(
++;(function connectIpc() {
++  if (window.qt && window.qt.webChannelTransport) {
++    new QWebChannel(window.qt.webChannelTransport, function (channel) {
++      window.ipc = channel.objects.ipc;
++    });
++  } else {
++    setTimeout(connectIpc, 10);
++  }
++})();
++)js"));
++    m_page->scripts().insert(bridge);
++  } else {
++    qWarning() << "Could not read qwebchannel.js, UI IPC bridge unavailable";
++  }
+   // Read once up front so the first page load can pull it, then follow changes.
+   refreshSystemPalette();
+   const auto paletteWatcher = new system_palette::Watcher(this);

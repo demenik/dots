@@ -28,7 +28,21 @@
     resumeTargets = ["suspend.target" "hibernate.target" "hybrid-sleep.target" "suspend-then-hibernate.target"];
   in
     lib.mkMerge [
-      {programs.coolercontrol.enable = true;}
+      {
+        programs.coolercontrol.enable = true;
+
+        nixpkgs.overlays = [
+          (final: prev: {
+            coolercontrol =
+              prev.coolercontrol
+              // {
+                coolercontrol-gui = prev.coolercontrol.coolercontrol-gui.overrideAttrs (old: {
+                  patches = (old.patches or []) ++ [./webchannel-bridge.patch];
+                });
+              };
+          })
+        ];
+      }
 
       (lib.mkIf (fanModes != {}) {
         systemd.services.commander-pro-fan-modes = {
