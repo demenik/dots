@@ -30,6 +30,25 @@
 
         permission = {"*" = "ask";} // utils.opencodePermissions;
 
+        provider =
+          lib.mapAttrs (_: provider: {
+            npm = "@ai-sdk/openai-compatible";
+            inherit (provider) name;
+            options =
+              {baseURL = provider.baseUrl;}
+              // lib.optionalAttrs (provider.apiKey != null) {inherit (provider) apiKey;};
+            models = lib.mapAttrs (_: model:
+              {inherit (model) name;}
+              // lib.optionalAttrs (model.contextWindow != null) {
+                limit = {
+                  context = model.contextWindow;
+                  output = model.contextWindow / 4;
+                };
+              })
+            provider.models;
+          })
+          config.ai.providers;
+
         mcp =
           lib.mapAttrs (
             name: server: let

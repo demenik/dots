@@ -24,6 +24,8 @@
     ../../modules/programs/gaming/games/minecraft.nix
 
     ../../modules/cli/git
+
+    ../../modules/ai/ollama.nix
   ];
 
   moduleConfig = {
@@ -33,6 +35,11 @@
     };
 
     programs.noctalia.bootToWindows.enable = true;
+
+    ai.ollama = {
+      acceleration = "rocm";
+      contextLength = 131072;
+    };
   };
 
   nixosConfig = {

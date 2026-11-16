@@ -151,6 +151,50 @@
           };
         };
 
+      providers = mkOption {
+        description = ''
+          Additional model providers (e.g. local inference servers) wired into every agent CLI that
+          supports custom providers. Set by provider modules such as `ai/ollama.nix`.
+        '';
+        default = {};
+        type = types.attrsOf (types.submodule ({name, ...}: {
+          options = {
+            name = mkOption {
+              type = types.str;
+              default = name;
+              description = "Display name of the provider";
+            };
+            baseUrl = mkOption {
+              type = types.str;
+              description = "Root of the OpenAI-compatible API, including the version path (e.g. `http://127.0.0.1:11434/v1`)";
+            };
+            apiKey = mkOption {
+              type = types.nullOr types.str;
+              default = null;
+              description = "Literal API key, or null if the provider needs no authentication";
+            };
+            models = mkOption {
+              default = {};
+              description = "Models offered by the provider, keyed by model ID";
+              type = types.attrsOf (types.submodule ({name, ...}: {
+                options = {
+                  name = mkOption {
+                    type = types.str;
+                    default = name;
+                    description = "Display name of the model";
+                  };
+                  contextWindow = mkOption {
+                    type = types.nullOr types.ints.positive;
+                    default = null;
+                    description = "Context window in tokens the provider actually serves";
+                  };
+                };
+              }));
+            };
+          };
+        }));
+      };
+
       skills = mkOption {
         description = "AI Skills configurations";
         default = {};

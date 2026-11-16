@@ -20,6 +20,31 @@
       }
 
       (utils.mkSkillDirLinks ".omp/agent/skills")
+
+      (lib.mkIf (config.ai.providers != {}) {
+        ".omp/agent/models.yml".source = (pkgs.formats.yaml {}).generate "omp-models.yml" {
+          providers = lib.mapAttrs (_: provider:
+            {
+              inherit (provider) baseUrl;
+              api = "openai-completions";
+              models = lib.mapAttrsToList (id: model:
+                {
+                  inherit id;
+                  inherit (model) name;
+                }
+                // lib.optionalAttrs (model.contextWindow != null) {
+                  inherit (model) contextWindow;
+                })
+              provider.models;
+            }
+            // (
+              if provider.apiKey != null
+              then {inherit (provider) apiKey;}
+              else {auth = "none";}
+            ))
+          config.ai.providers;
+        };
+      })
     ];
 
     programs.omp = {
