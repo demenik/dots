@@ -35,6 +35,7 @@
       ./containers.nix
       ./extensions
       ./search.nix
+      ./session.nix
     ];
 
     home.packages = with pkgs; [
