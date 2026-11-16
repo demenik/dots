@@ -17,6 +17,7 @@ in {
       Unit.Description = "Headless herdr server";
       Install.WantedBy = ["default.target"];
       Service = {
+        Slice = "herdr.slice";
         ExecStart = "${getExe cfg.package} server";
         ExecStop = "${getExe cfg.package} server stop";
         Restart = "on-failure";

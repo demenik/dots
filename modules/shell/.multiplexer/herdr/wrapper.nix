@@ -248,7 +248,7 @@ in {
       supported
     )
     ++ [
-      (mkIf (pluginPath != "") {programs.herdr.package = wrappedPackage;})
+      {programs.herdr.package = wrappedPackage;}
 
       (mkIf (cfg.plugins != []) {
         xdg.configFile = lib.mkMerge (

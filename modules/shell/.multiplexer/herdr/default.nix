@@ -14,6 +14,7 @@
       ./theme.nix
       ./wrapper.nix
       ./service.nix
+      ./priority.nix
       ./move-pane.nix
     ];
 
