@@ -52,7 +52,69 @@
       package = utils.mkWrappedPackage {package = inputs.omp.packages.${pkgs.system}.omp;};
 
       settings = {
-        startup.quiet = true;
+        setupVersion = 3;
+
+        startup = {
+          quiet = true;
+          checkUpdate = false;
+        };
+
+        modelRoleStorage = "global";
+        modelRoles = lib.mkIf (config.ai.providers ? ollama) (let
+          general = "ollama/qwen3.5:9b";
+          large = "ollama/gemma4:12b";
+          fast = "ollama/qwen2.5-coder:7b";
+        in {
+          default = general;
+          task = general;
+          slow = large;
+          plan = large;
+          advisor = large;
+          smol = fast;
+          commit = fast;
+          tiny = fast;
+          memory = fast;
+          widget = fast;
+          judge = fast;
+        });
+
+        personality = "default";
+        steeringMode = "one-at-a-time";
+        interruptMode = "immediate";
+        retry.waitForUsageReset = true;
+        features.unexpectedStopDetection = "mechanical";
+
+        symbolPreset = "nerd";
+        colorBlindMode = false;
+        composer = {
+          shape = "field";
+          tokenRate = true;
+        };
+        statusLine = {
+          preset = "default";
+          separator = "powerline-thin";
+          transparent = false;
+        };
+        display.shimmer = "classic";
+        tui = {
+          vimMode = true;
+          vimModeDisplay = "text";
+        };
+
+        tools.approvalMode = "write";
+        bash = {
+          allowCompoundCommands = true;
+          gitGuard = true;
+          direnv = "auto";
+        };
+        astGrep.enabled = true;
+        vault.enabled = true;
+        github.enabled = true;
+        btw.inject = false;
+
+        completion.notify = "off";
+        ask.notify = "off";
+        marketplace.autoUpdate = "off";
 
         theme =
           if config.theme.type == "template"
