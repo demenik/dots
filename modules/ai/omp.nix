@@ -54,6 +54,17 @@
       settings = {
         startup.quiet = true;
 
+        theme =
+          if config.theme.type == "template"
+          then {
+            dark = "noctalia";
+            light = "noctalia";
+          }
+          else {
+            dark = "dark-catppuccin";
+            light = "light-catppuccin";
+          };
+
         mcp =
           lib.mapAttrs (
             name: server: let
@@ -94,6 +105,117 @@
           )
           config.ai.mcp;
       };
+    };
+
+    theme.templates.omp = {
+      target = "~/.omp/agent/themes/noctalia.json";
+      text = let
+        c = name: "{{colors.${name}.default.hex}}";
+        hue = name: deg: "{{colors.${name}.default.hex | set_hue ${toString deg}}}";
+      in
+        builtins.toJSON {
+          name = "noctalia";
+          vars = {
+            primary = c "primary";
+            secondary = c "secondary";
+            tertiary = c "tertiary";
+            error = c "error";
+            success = hue "primary" 120;
+            warning = hue "primary" 40;
+            info = hue "primary" 190;
+            text = c "on_surface";
+            subtext = c "on_surface_variant";
+            outline = c "outline";
+            outlineVariant = c "outline_variant";
+            base = c "surface";
+            lowest = c "surface_container_lowest";
+            low = c "surface_container_low";
+            container = c "surface_container";
+            high = c "surface_container_high";
+            highest = c "surface_container_highest";
+          };
+          colors = {
+            accent = "primary";
+            border = "outline";
+            borderAccent = "primary";
+            borderMuted = "outlineVariant";
+            success = "success";
+            error = "error";
+            warning = "warning";
+            muted = "subtext";
+            dim = "outline";
+            text = "";
+            thinkingText = "subtext";
+
+            selectedBg = "highest";
+            userMessageBg = "low";
+            userMessageText = "";
+            customMessageBg = "container";
+            customMessageText = "";
+            customMessageLabel = "tertiary";
+            toolPendingBg = "container";
+            toolSuccessBg = "low";
+            toolErrorBg = "lowest";
+            toolTitle = "secondary";
+            toolOutput = "subtext";
+
+            mdHeading = "primary";
+            mdLink = "secondary";
+            mdLinkUrl = "outline";
+            mdCode = "tertiary";
+            mdCodeBlock = "text";
+            mdCodeBlockBorder = "outlineVariant";
+            mdQuote = "subtext";
+            mdQuoteBorder = "outlineVariant";
+            mdHr = "outlineVariant";
+            mdListBullet = "primary";
+
+            toolDiffAdded = "success";
+            toolDiffRemoved = "error";
+            toolDiffContext = "subtext";
+
+            syntaxComment = "outline";
+            syntaxKeyword = "primary";
+            syntaxFunction = "secondary";
+            syntaxVariable = "text";
+            syntaxString = "success";
+            syntaxNumber = "warning";
+            syntaxType = "tertiary";
+            syntaxOperator = "info";
+            syntaxPunctuation = "subtext";
+
+            thinkingOff = "outlineVariant";
+            thinkingMinimal = "outline";
+            thinkingLow = "secondary";
+            thinkingMedium = "info";
+            thinkingHigh = "primary";
+            thinkingXhigh = "tertiary";
+            thinkingMax = "error";
+
+            bashMode = "info";
+            pythonMode = "warning";
+
+            statusLineBg = "lowest";
+            statusLineSep = "outlineVariant";
+            statusLineModel = "primary";
+            statusLinePath = "secondary";
+            statusLineGitClean = "success";
+            statusLineGitDirty = "warning";
+            statusLineContext = "tertiary";
+            statusLineSpend = "info";
+            statusLineStaged = "success";
+            statusLineDirty = "warning";
+            statusLineUntracked = "error";
+            statusLineOutput = "subtext";
+            statusLineCost = "tertiary";
+            statusLineSubagents = "primary";
+          };
+          export = {
+            pageBg = "base";
+            cardBg = "low";
+            infoBg = "container";
+          };
+        };
     };
   };
 }
