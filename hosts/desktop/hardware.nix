@@ -3,7 +3,7 @@ let
   secondaryMonitor = "HDMI-A-1";
   tv = "HDMI-A-2";
 in {
-  imports = [./fans.nix];
+  imports = [./fans.nix ./rgb.nix];
 
   modules = [../../modules/system/ntfs.nix];
   moduleConfig = {
@@ -105,7 +105,6 @@ in {
   }: {
     imports = [
       (modulesPath + "/installer/scan/not-detected.nix")
-      ./razer.nix
     ];
 
     hardware.keyboard.qmk = {

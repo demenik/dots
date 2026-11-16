@@ -40,9 +40,13 @@
           restartIfChanged = false;
           serviceConfig.Type = "oneshot";
 
-          path = [pkgs.liquidctl pkgs.coreutils pkgs.systemd];
+          path = [pkgs.liquidctl pkgs.coreutils pkgs.systemd pkgs.util-linux];
 
           script = ''
+            # Shared with other units writing to the Commander Pro
+            exec 9>/run/commander-pro.lock
+            flock 9
+
             daemon_active=false
             if systemctl is-active --quiet coolercontrold.service; then
               daemon_active=true
@@ -81,7 +85,6 @@
 
   home = {pkgs, ...}: {
     home.packages = with pkgs; [
-      openrgb-with-all-plugins
       coolercontrol.coolercontrol-gui
     ];
   };
