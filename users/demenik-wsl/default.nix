@@ -1,4 +1,6 @@
 {
+  imports = [./windows.nix];
+
   username = "demenik";
 
   modules = [
