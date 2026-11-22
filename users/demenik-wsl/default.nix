@@ -56,6 +56,14 @@
     multiplexer.autoAttach.backend = "herdr";
   };
 
+  secrets = {
+    "git/forgejo-token".path = ../demenik/secrets/git.sops.yaml;
+    "git/github-token".path = ../demenik/secrets/git.sops.yaml;
+    "git/overleaf-git-token".path = ../demenik/secrets/git.sops.yaml;
+    "nvim/gitlab-tokens".path = ../demenik/secrets/git.sops.yaml;
+    "nvim/wakatime".path = ../demenik/secrets/wakatime.sops.yaml;
+  };
+
   nixosConfig = {pkgs, ...}: {
     users.users.demenik = {
       description = "Dominik";
