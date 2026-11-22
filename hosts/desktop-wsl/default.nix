@@ -49,12 +49,20 @@ in {
 
     documentation.enable = false;
 
+    # Windows kills the WSL VM without syncing; keep the unflushed page cache small
+    # so files are not left truncated/empty after a hard stop.
+    boot.kernel.sysctl = {
+      "vm.dirty_expire_centisecs" = 100;
+      "vm.dirty_writeback_centisecs" = 100;
+    };
+
     fileSystems =
       {
         ${nixDataMount} = {
           device = "/dev/disk/by-label/NIXROOT";
           fsType = "ext4";
-          options = ["relatime" "nofail"];
+          # nodelalloc: allocate blocks on write so a journaled rename never points at unwritten data
+          options = ["relatime" "nofail" "commit=1" "nodelalloc"];
         };
       }
       // builtins.listToAttrs (map (dir: {
@@ -69,6 +77,11 @@ in {
   };
 
   homeConfig = {
+    programs.git.settings.core = {
+      fsync = "committed,index";
+      fsyncMethod = "fsync";
+    };
+
     ai.guidelines.sections.wsl = {
       title = "Runtime Environment: NixOS WSL";
       order = 50;
