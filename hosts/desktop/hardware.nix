@@ -130,8 +130,8 @@ in {
         options = ["fmask=0077" "dmask=0077"];
       };
 
-      "/mnt/WINDOWS" = {
-        device = "/dev/disk/by-label/WINDOWS";
+      "/mnt/SSD" = {
+        device = "/dev/disk/by-label/SSD";
         fsType = "ntfs3";
         options = [
           "uid=1000"
@@ -147,20 +147,15 @@ in {
           "x-gvfs-show"
         ];
       };
-      "/mnt/SSD" = {
-        device = "/dev/disk/by-label/SSD";
-        fsType = "ntfs3";
+      "/mnt/NIXDATA" = {
+        device = "/dev/disk/by-partlabel/NIXDATA";
+        fsType = "ext4";
         options = [
-          "uid=1000"
-          "gid=100"
-          "fmask=0113"
-          "dmask=0002"
-          "windows_names"
-          "nohidden"
+          "noatime"
+          "nosuid"
+          "nodev"
           "nofail"
-          "user"
-          "x-systemd.automount"
-          "x-systemd.idle-timeout=10min"
+          "x-systemd.device-timeout=10s"
           "x-gvfs-show"
         ];
       };
