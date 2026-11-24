@@ -17,10 +17,10 @@
         from liquidctl import find_liquidctl_devices
 
         FIXED, MEDIUM, FORWARD = 0x04, 0x01, 0x01
-        colors = [list(bytes.fromhex(c)) for c in sys.argv[1].split("-")]  # noqa: E501
-        dev = next(
-            d for d in find_liquidctl_devices() if "Commander Pro" in d.description
-        )  # noqa: E501
+        EFFECT = [FIXED, MEDIUM, FORWARD, 0x00, 0xFF]
+        colors = [list(bytes.fromhex(c)) for c in sys.argv[1].split("-")]
+        devs = find_liquidctl_devices()
+        dev = next(d for d in devs if "Commander Pro" in d.description)
 
         with dev.connect():
             send = dev._send_command
@@ -33,9 +33,7 @@
                     (fan * 16, 4, colors[fan * 2 + 1]),
                 )
                 for start, count, rgb in rings:
-                    send(
-                        0x35, [0, start, count, FIXED, MEDIUM, FORWARD, 0x00, 0xFF, *rgb]
-                    )  # noqa: E501
+                    send(0x35, [0, start, count, *EFFECT, *rgb])
             send(0x33, [0xFF])
       '';
   in {
