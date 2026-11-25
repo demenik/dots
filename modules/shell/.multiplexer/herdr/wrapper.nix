@@ -65,7 +65,12 @@
     };
   };
 
-  pluginPath = lib.makeBinPath (lib.concatMap (p: p.runtimeInputs) cfg.plugins);
+  systemToasts = (cfg.settings.ui.toast.delivery or null) == "system";
+
+  pluginPath = lib.makeBinPath (
+    lib.concatMap (p: p.runtimeInputs) cfg.plugins
+    ++ lib.optional systemToasts pkgs.libnotify
+  );
 
   herdrBin = lib.optionalString (cfg.package != null) (lib.getExe cfg.package);
 
