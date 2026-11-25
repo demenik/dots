@@ -21,7 +21,7 @@
     programs.herdr = {
       enable = true;
 
-      integrations = ["claude" "opencode"];
+      integrations = ["claude" "opencode" "omp"];
 
       settings = {
         onboarding = false;

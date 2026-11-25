@@ -17,19 +17,21 @@
       export XDG_CONFIG_HOME="$HOME/.config"
       export XDG_STATE_HOME="$HOME/.local/state"
       export XDG_DATA_HOME="$HOME/.local/share"
-      mkdir -p "$HOME/.claude" "$HOME/.config/opencode/plugins"
+      mkdir -p "$HOME/.claude" "$HOME/.config/opencode/plugins" "$HOME/.omp/agent"
       echo '{}' >"$HOME/.claude/settings.json"
 
       herdr integration install claude >/dev/null 2>&1 || true
       herdr integration install opencode >/dev/null 2>&1 || true
+      herdr integration install omp >/dev/null 2>&1 || true
 
-      mkdir -p "$out/claude" "$out/opencode"
+      mkdir -p "$out/claude" "$out/opencode" "$out/omp"
       cp "$HOME/.claude/hooks/herdr-agent-state.sh" "$out/claude/herdr-agent-state.sh"
       cp "$HOME/.config/opencode/plugins/herdr-agent-state.js" "$out/opencode/herdr-agent-state.js"
       cp "$HOME/.config/opencode/herdr-tui-session.js" "$out/opencode/herdr-tui-session.js"
+      cp "$HOME/.omp/agent/extensions/herdr-omp-agent-state.ts" "$out/omp/herdr-omp-agent-state.ts"
     '';
 
-  supported = ["claude" "opencode"];
+  supported = ["claude" "opencode" "omp"];
 
   targets = {
     claude = {
@@ -54,6 +56,12 @@
         "opencode/plugins/herdr-agent-state.js".source = "${artifacts}/opencode/herdr-agent-state.js";
         "opencode/plugins/herdr-tui-session.js".source = "${artifacts}/opencode/herdr-tui-session.js";
       };
+    };
+
+    omp = {
+      # programs.omp only exists when the omp flake module is imported
+      guard = config.programs.omp.enable or false;
+      hm.home.file.".omp/agent/extensions/herdr-omp-agent-state.ts".source = "${artifacts}/omp/herdr-omp-agent-state.ts";
     };
   };
 
@@ -144,7 +152,7 @@ in {
     integrations = mkOption {
       type = types.listOf (types.enum supported);
       default = [];
-      example = ["claude" "opencode"];
+      example = ["claude" "opencode" "omp"];
       description = ''
         herdr agent integrations to install. Each wires the bundled hook script
         or plugin (pinned to the herdr package, referenced from the store) into
