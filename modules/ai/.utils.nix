@@ -160,6 +160,51 @@
     deny = wrapAction "deny" ++ map mcpRule config.ai.permissions.mcp.deny;
   };
 
+  simpleAction = rules:
+    if rules.deny != []
+    then "deny"
+    else if rules.ask != []
+    then "ask"
+    else if lib.elem "*" rules.allow
+    then "allow"
+    else if rules.allow != []
+    then "ask"
+    else null;
+
+  # Rules split by where omp can enforce them: per-tool and bash rules are
+  # native settings, the rest is enforced by the permissions extension.
+  ompPermissions = let
+    toOmp = action:
+      if action == "ask"
+      then "prompt"
+      else action;
+
+    # omp does not match a bare "git status" against "git status *"
+    withBare = pattern: lib.optional (lib.hasSuffix " *" pattern) (lib.removeSuffix " *" pattern) ++ [pattern];
+
+    # First match wins in omp
+    bashRules = action:
+      map (match: {
+        inherit match;
+        approval = toOmp action;
+      })
+      (lib.concatMap withBare config.ai.permissions.bash.${action});
+
+    ruleLists = rules: {inherit (rules) allow ask deny;};
+  in {
+    bashPatterns = lib.concatMap bashRules ["deny" "ask" "allow"];
+
+    tools = lib.mapAttrs (_: toOmp) (lib.filterAttrs (_: v: v != null) {
+      edit = simpleAction config.ai.permissions.edit;
+      write = simpleAction config.ai.permissions.write;
+      web_search = simpleAction config.ai.permissions.webSearch;
+    });
+
+    extensionRules = lib.mapAttrs (_: ruleLists) {
+      inherit (config.ai.permissions) read mcp webFetch;
+    };
+  };
+
   opencodePermissions = let
     patternAttrs = rules:
       lib.listToAttrs (
@@ -167,17 +212,6 @@
         ++ map (p: lib.nameValuePair p "ask") rules.ask
         ++ map (p: lib.nameValuePair p "deny") rules.deny
       );
-
-    simpleAction = rules:
-      if rules.deny != []
-      then "deny"
-      else if rules.ask != []
-      then "ask"
-      else if lib.elem "*" rules.allow
-      then "allow"
-      else if rules.allow != []
-      then "ask"
-      else null;
 
     simpleActionAttrs = name: rules:
       lib.optionalAttrs (simpleAction rules != null) {${name} = simpleAction rules;};

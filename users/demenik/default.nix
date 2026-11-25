@@ -70,7 +70,7 @@
     ../../modules/programs/craftapps.nix
     ../../modules/programs/zotero.nix
 
-    ../../modules/ai/omp.nix
+    ../../modules/ai/omp
     ../../modules/ai/opencode.nix
     ../../modules/ai/claude-code
     ../../modules/cli/bat.nix
