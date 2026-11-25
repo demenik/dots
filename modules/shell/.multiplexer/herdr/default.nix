@@ -6,6 +6,7 @@
 
   imports = [
     ./plugins
+    ./notification-icons.nix
   ];
 
   home = {config, ...}: {

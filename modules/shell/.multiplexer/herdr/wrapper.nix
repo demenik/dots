@@ -65,11 +65,9 @@
     };
   };
 
-  systemToasts = (cfg.settings.ui.toast.delivery or null) == "system";
-
   pluginPath = lib.makeBinPath (
-    lib.concatMap (p: p.runtimeInputs) cfg.plugins
-    ++ lib.optional systemToasts pkgs.libnotify
+    cfg.wrapper.extraPackages
+    ++ lib.concatMap (p: p.runtimeInputs) cfg.plugins
   );
 
   herdrBin = lib.optionalString (cfg.package != null) (lib.getExe cfg.package);
@@ -152,6 +150,15 @@ in {
       type = types.package;
       default = pkgs.herdr;
       description = "Base herdr package the wrapper wraps.";
+    };
+
+    wrapper.extraPackages = mkOption {
+      type = types.listOf types.package;
+      default = [];
+      description = ''
+        Packages prefixed onto herdr's PATH ahead of plugin runtime inputs,
+        e.g. shims overriding commands herdr spawns itself.
+      '';
     };
 
     integrations = mkOption {
