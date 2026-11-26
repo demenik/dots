@@ -5,11 +5,12 @@
   ...
 }: let
   slice = "herdr.slice";
+  herdr = config.programs.herdr.unwrappedPackage;
 
   # Client launches (and thus the server they spawn) are moved into a
   # dedicated, prioritized slice. Plain subcommands pass straight through
   scoped = pkgs.writeShellScriptBin "herdr" ''
-    real=${lib.getExe pkgs.herdr}
+    real=${lib.getExe herdr}
 
     case "''${1-}" in
       "" | -*) ;;
@@ -45,7 +46,7 @@ in {
     programs.herdr = {
       wrapper.package = pkgs.symlinkJoin {
         name = "herdr-scoped";
-        paths = [scoped pkgs.herdr];
+        paths = [scoped herdr];
         meta.mainProgram = "herdr";
       };
 

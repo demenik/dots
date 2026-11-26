@@ -95,6 +95,14 @@
         exec ${pkgs.libnotify}/bin/notify-send "$@"
       '';
     };
+
+    # nixpkgs hardcodes libnotify's notify-send path into the herdr binary,
+    # so a PATH shim is never consulted. Rewrite that store path to one of
+    # equal length (same name) holding the shim, avoiding a full rebuild
+    libnotifyShim = pkgs.runCommandLocal pkgs.libnotify.name {} ''
+      mkdir -p "$out/bin"
+      ln -s ${lib.getExe notifySend} "$out/bin/notify-send"
+    '';
   in {
     options.programs.herdr.notificationIcons = mkOption {
       type = types.attrsOf (types.either types.path types.str);
@@ -114,7 +122,15 @@
           omp = "${inputs.omp}/assets/icon.svg";
         };
 
-        wrapper.extraPackages = [notifySend];
+        unwrappedPackage = pkgs.replaceDirectDependencies {
+          drv = pkgs.herdr;
+          replacements = [
+            {
+              oldDependency = pkgs.libnotify;
+              newDependency = libnotifyShim;
+            }
+          ];
+        };
       };
     };
   };

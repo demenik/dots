@@ -146,9 +146,15 @@ in {
       description = "Command reloading config on every running herdr server (all sessions).";
     };
 
-    wrapper.package = mkOption {
+    unwrappedPackage = mkOption {
       type = types.package;
       default = pkgs.herdr;
+      description = "The actual herdr build, before any wrapping or shims.";
+    };
+
+    wrapper.package = mkOption {
+      type = types.package;
+      default = cfg.unwrappedPackage;
       description = "Base herdr package the wrapper wraps.";
     };
 
