@@ -21,8 +21,15 @@
     ...
   }: let
     utils = import ../.utils.nix {inherit pkgs lib config;};
+    hunspell = pkgs.hunspell.withDicts (d: [d.en_US d.de_DE]);
   in {
-    imports = [./tmux-status.nix];
+    imports = [
+      ./tmux-status.nix
+      ./herdr.nix
+      ./statusline.nix
+      ./theme.nix
+      ./file-suggestion.nix
+    ];
 
     home.file.".claude/CLAUDE.md".text = config.ai.guidelines.text;
 
@@ -33,10 +40,18 @@
       package = utils.mkWrappedPackage {
         package = pkgs.claude-code;
         binName = "claude";
+        extraWrapperArgs = ["--prefix PATH : ${lib.makeBinPath [hunspell]}"];
       };
 
       settings = {
         editorMode = "vim";
+        spinnerTipsEnabled = false;
+
+        spellcheck = {
+          enabled = true;
+          checker = "hunspell";
+          language = "en_US,de_DE";
+        };
 
         permissions =
           {
@@ -45,11 +60,7 @@
           }
           // utils.claudeCodePermissions;
 
-        attribution = {
-          commit = "";
-          pr = "";
-          sessionUrl = false;
-        };
+        attribution = false;
       };
 
       mcpServers =
