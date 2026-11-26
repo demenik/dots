@@ -11,7 +11,7 @@
       cd "''${CLAUDE_PROJECT_DIR:-$PWD}" || exit
       fd --hidden --no-ignore --exclude .git --exclude node_modules --color never --strip-cwd-prefix |
         fzf --filter "$query" |
-        head -n 15
+        sed -n '1,15p'
     '';
   };
 in {
