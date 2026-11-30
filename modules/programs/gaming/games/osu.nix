@@ -3,6 +3,16 @@
 
   modules = [../default.nix];
 
+  moduleConfig = {
+    lib,
+    config,
+    ...
+  }: {
+    programs.gaming.wrapper.games.osu.env = lib.mkIf (config.wm.primaryMonitor != null) {
+      SDL_VIDEO_DISPLAY_PRIORITY = config.wm.primaryMonitor.output;
+    };
+  };
+
   nixos = {
     hardware.opentabletdriver = {
       enable = true;
