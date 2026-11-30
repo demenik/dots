@@ -39,7 +39,15 @@
   };
 
   nixos = {
+    lib,
+    users,
+    ...
+  }: {
     imports = [./controller.nix];
+
+    users.users = lib.genAttrs (map (u: u.username) users) (_: {
+      extraGroups = ["gamemode"];
+    });
 
     hardware.graphics = {
       enable = true;
