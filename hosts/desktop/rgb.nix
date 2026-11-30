@@ -42,6 +42,11 @@
       users = map (user: user.username) users;
     };
 
+    services.udev.extraRules = ''
+      ACTION=="add", SUBSYSTEM=="hid", ATTRS{idVendor}=="1532", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="desktop-rgb-hotplug@razer.service"
+      ACTION=="add", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3434", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="desktop-rgb-hotplug@keychron.service"
+    '';
+
     systemd.services."desktop-rgb-fans@" = {
       description = "Apply theme colors to Commander Pro fans";
       after = ["commander-pro-fan-modes.service"];
@@ -192,6 +197,25 @@
         ExecStart = lib.getExe apply;
       };
       Install.WantedBy = ["default.target"];
+    };
+
+    # Instance is the vendor (razer/keychron). The sleep lets all HID interfaces
+    # bind and coalesces their triggers into one run.
+    # openrazer's udev hotplug thread can die on a quick replug (FileNotFoundError
+    # in device_base.match), after which new devices are never picked up.
+    systemd.user.services."desktop-rgb-hotplug@" = {
+      Unit.Description = "Reapply theme colors after %i device hotplug";
+      Service = {
+        Type = "oneshot";
+        ExecStartPre = [
+          "${pkgs.coreutils}/bin/sleep 2"
+          "${pkgs.writeShellScript "desktop-rgb-hotplug-pre" ''
+            [ "$1" = razer ] || exit 0
+            ${pkgs.systemd}/bin/systemctl --user restart openrazer-daemon.service
+          ''} %i"
+        ];
+        ExecStart = lib.getExe apply;
+      };
     };
   };
 }
