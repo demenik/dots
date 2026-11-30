@@ -122,7 +122,7 @@
           omp = "${inputs.omp}/assets/icon.svg";
         };
 
-        unwrappedPackage = pkgs.replaceDirectDependencies {
+        unwrappedPackage = lib.addMetaAttrs {inherit (pkgs.herdr.meta) mainProgram;} (pkgs.replaceDirectDependencies {
           drv = pkgs.herdr;
           replacements = [
             {
@@ -130,7 +130,7 @@
               newDependency = libnotifyShim;
             }
           ];
-        };
+        });
       };
     };
   };

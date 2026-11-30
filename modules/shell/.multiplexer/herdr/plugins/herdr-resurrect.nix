@@ -4,8 +4,8 @@
       herdr-resurrect = final.fetchFromGitHub {
         owner = "ntindle";
         repo = "herdr-resurrect";
-        rev = "109a9376549e29646c77fdfb7ed8ba456a9d6617";
-        hash = "sha256-nFffAoY+PE1hwHMK1jBgLUFHcgLzS+3KO/kIN8u6W/o=";
+        rev = "dab5bed632ccb28b480ae1bd601b4f60a41f66f1";
+        hash = "sha256-KnCjJOQriC1d2FhP9Zx/m1aAinNNPSyHrm9+8959LKg=";
       };
     })
   ];

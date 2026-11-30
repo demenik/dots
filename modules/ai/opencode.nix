@@ -19,8 +19,18 @@
       enable = true;
       package = utils.mkWrappedPackage {package = pkgs.opencode;};
 
-      tui = {
-        theme = "system";
+      cli = {
+        theme = {
+          name = "system";
+          mode = "system";
+        };
+        diffs.wrap = "word";
+        session = {
+          sidebar = "auto";
+          scrollbar = false;
+          thinking = "hide";
+        };
+        animations = true;
       };
 
       settings = {

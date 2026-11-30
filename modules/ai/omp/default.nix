@@ -69,7 +69,7 @@
 
     programs.omp = {
       enable = true;
-      package = utils.mkWrappedPackage {package = inputs.omp.packages.${pkgs.system}.omp;};
+      package = utils.mkWrappedPackage {package = inputs.omp.packages.${pkgs.stdenv.hostPlatform.system}.omp;};
 
       settings = {
         setupVersion = 3;

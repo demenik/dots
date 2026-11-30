@@ -49,8 +49,9 @@
         Service = {
           Type = "notify";
           ExecStartPre = [
-            "-/run/wrappers/bin/fusermount -u -z ${mountPoint}"
+            "-/run/wrappers/bin/fusermount3 -u -z ${mountPoint}"
             "-${lib.getExe' pkgs.coreutils "mkdir"} -p ${mountPoint}"
+            "-${lib.getExe' pkgs.coreutils "rm"} -f ${rcSocket}"
           ];
           ExecStart = ''
             ${lib.getExe pkgs.rclone} mount nextcloud: ${mountPoint} \
@@ -73,7 +74,7 @@
           ExecStartPost = [
             ''-${lib.getExe' pkgs.glib "gio"} set "${mountPoint}" metadata::custom-icon-name ${iconName}''
           ];
-          ExecStop = "/run/wrappers/bin/fusermount -u -z ${mountPoint}";
+          ExecStop = "/run/wrappers/bin/fusermount3 -u -z ${mountPoint}";
           Restart = "always";
           RestartSec = "5s";
         };

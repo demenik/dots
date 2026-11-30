@@ -5,7 +5,7 @@ in {
     (final: prev: {
       herdr-auto-title = final.buildGoModule (finalAttrs: {
         pname = "herdr-auto-title";
-        version = "0.19.0";
+        version = "0.26.0";
 
         passthru.fmUpdate = {
           inherit (finalAttrs) version;
@@ -16,10 +16,10 @@ in {
           owner = "kryptamine";
           repo = "herdr-auto-title";
           rev = "v${finalAttrs.version}";
-          hash = "sha256-HfZqth8aFy05KkSPAyWCJKKtAQanVZMrU+6rRVCRgcg=";
+          hash = "sha256-+5kG8Vy+YwP+Dlb5UCMoIivH0W1ITohyPyvpbGd0CR0=";
         };
 
-        vendorHash = "sha256-QxFp1b7pf7bn3Hh0hyaj8ke5Z61N+WwjhHt3pFiapTs=";
+        vendorHash = "sha256-UfIpYaA2eIRl29fhi7ESEoHEsyiXmEZ4MO78T0Q6OCs=";
         subPackages = ["cmd/herdr-auto-title"];
 
         # herdr expects the plugin manifest and binary at the package root

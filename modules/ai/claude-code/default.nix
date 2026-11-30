@@ -8,8 +8,8 @@
       claude-plugins = final.fetchFromGitHub {
         owner = "anthropics";
         repo = "claude-plugins-official";
-        rev = "a2e251d9b97b909bf728b3e84fc8d17e6aba0063";
-        hash = "sha256-4Oyaixf/ZqHRhWoBE5BIaZUBqR9nUM4E4gsNXwdmdJ8=";
+        rev = "0fbfda5a91f4adc311daca25acc99132f40f0b6e";
+        hash = "sha256-J9pxacOMDz6wEHJHo5d0JhLfR/95hhJwUz1RmHqRvcI=";
       };
     })
   ];

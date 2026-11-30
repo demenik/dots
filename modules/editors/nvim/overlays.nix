@@ -99,8 +99,8 @@
           src = final.fetchFromGitHub {
             owner = "dlyongemallo";
             repo = "diffview.nvim";
-            rev = "fae72d6c981075dce2e0f946f002382ce0cb44e1";
-            hash = "sha256-JZr63uzY+Ms6kdvIPyUJsl33PmSPA9SND7FBzdRgELY=";
+            rev = "6b51ca09103ca24ad11da718c83800203ab48138";
+            hash = "sha256-hi+c55maIowSCAkDPzFiBcNRcosqopnTZaV+n7Sa0oE=";
           };
           doCheck = false;
         };
@@ -128,8 +128,8 @@
           src = final.fetchFromGitHub {
             owner = "krivahtoo";
             repo = "silicon.nvim";
-            rev = "51b3cd0d9ff7491051a69cff0aae6079b2bfa2b7";
-            hash = "sha256-BiVFhRS/cKazQ2t8/RU3pt5yuGJRfci5/aq3AAasmS0=";
+            rev = "1aa690b9264f751f4e035b8ca6fcd6fd0ff8b708";
+            hash = "sha256-PtLLUqgUuI0DVTR3zPCmjhjt/m4Iwlns/8Ui7t4hu/c=";
           };
         };
       };

@@ -62,7 +62,8 @@
       else package.pname or package.name;
   in
     pkgs.symlinkJoin {
-      name = "${actualBinName}-wrapped";
+      pname = "${actualBinName}-wrapped";
+      version = lib.getVersion package;
       paths = [package];
       buildInputs = [pkgs.makeWrapper];
       postBuild = ''

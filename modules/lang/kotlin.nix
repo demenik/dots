@@ -27,7 +27,7 @@
         }:
           stdenv.mkDerivation rec {
             pname = "kotlin-lsp";
-            version = "263.7084.0";
+            version = "271.3588.0";
 
             passthru.fmUpdate = {
               inherit version;
@@ -36,7 +36,7 @@
 
             src = fetchurl {
               url = "https://download.jetbrains.com/language-server/kotlin-server/${version}/kotlin-server-${version}.tar.gz";
-              hash = "sha256-rgxLAeF6tzpKUienjqmebcvj5JlgAxWyJ1mk5M3dEd8=";
+              hash = "sha256-AjLPlZ/1nhOMfOLoZlAYykYiytEIjWOqcn5bT2znNxc=";
             };
 
             nativeBuildInputs = [
