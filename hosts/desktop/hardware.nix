@@ -62,6 +62,8 @@ in {
   };
 
   homeConfig = {
+    wayland.windowManager.hyprland.settings.config.input.tablet.output = mainMonitor;
+
     wayland.windowManager.hyprland.settings.workspace_rule =
       [
         {
