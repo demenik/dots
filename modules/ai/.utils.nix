@@ -144,9 +144,14 @@
       WebSearch = config.ai.permissions.webSearch;
     };
 
+    toRule = tool: pattern:
+      if pattern == "*"
+      then tool
+      else "${tool}(${pattern})";
+
     wrapAction = action:
       lib.concatLists (
-        lib.mapAttrsToList (tool: rules: map (p: "${tool}(${p})") rules.${action}) toolCategories
+        lib.mapAttrsToList (tool: rules: map (toRule tool) rules.${action}) toolCategories
       );
 
     mcpRule = pattern: let
