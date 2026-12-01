@@ -27,7 +27,7 @@ in {
     ./bitwarden
     ./canvasblocker.nix
     ./cookie-auto-decline.nix
-    ./languagetool.nix
+    ./languagetool
     ./pywalfox.nix
     ./sidebery.nix
     ./theme-vars

@@ -1,4 +1,6 @@
 {firefoxAddons, ...}: {
+  imports = [./theme.nix];
+
   programs.librewolf.profiles.default.extensions.packages = [firefoxAddons.languagetool];
 
   librewolf.extensionStorage."languagetool-webextension@languagetool.org" = {
