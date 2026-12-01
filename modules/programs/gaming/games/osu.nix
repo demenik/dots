@@ -1,17 +1,26 @@
 {
   name = "osu";
 
-  modules = [../default.nix];
+  modules = [
+    ../../../wm
+    ../default.nix
+  ];
 
   moduleConfig = {
     lib,
     config,
     ...
-  }: {
-    programs.gaming.wrapper.games.osu.env = lib.mkIf (config.wm.primaryMonitor != null) {
-      SDL_VIDEO_DISPLAY_PRIORITY = config.wm.primaryMonitor.output;
+  }:
+    lib.mkIf (config.wm.primaryMonitor != null) {
+      programs.gaming.wrapper.games.osu.env.SDL_VIDEO_DISPLAY_PRIORITY = config.wm.primaryMonitor.output;
+
+      wm.windowrules = [
+        {
+          matchClass = "osu!";
+          monitor = config.wm.primaryMonitor.output;
+        }
+      ];
     };
-  };
 
   nixos = {
     hardware.opentabletdriver = {
