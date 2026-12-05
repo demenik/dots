@@ -35,6 +35,12 @@
         };
     in {
       herdrIcons = {
+        agy = mkLobeIcon {
+          icon = "antigravity-color";
+          version = "1.107.0";
+          hash = "sha256-ZSEoz1Wii7lYVj7jctC9ACCNnm/URvUj93qv2BHu+Mo=";
+        };
+
         claude = mkLobeIcon {
           icon = "claude-color";
           version = "1.106.0";
@@ -117,6 +123,7 @@
     config = mkIf (cfg.enable && (cfg.settings.ui.toast.delivery or null) == "system") {
       programs.herdr = {
         notificationIcons = {
+          agy = lobeIcon pkgs.herdrIcons.agy;
           claude = lobeIcon pkgs.herdrIcons.claude;
           opencode = lobeIcon pkgs.herdrIcons.opencode;
           omp = "${inputs.omp}/assets/icon.svg";
