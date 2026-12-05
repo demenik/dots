@@ -40,7 +40,6 @@
     utils = import ./.utils.nix {inherit pkgs lib config;};
   in {
     home.packages = [
-      pkgs.antigravity-ide
       (utils.mkWrappedPackage {
         package = pkgs.antigravity-cli;
         binName = "agy";

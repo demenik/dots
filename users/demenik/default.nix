@@ -73,6 +73,7 @@
     ../../modules/ai/omp
     ../../modules/ai/opencode.nix
     ../../modules/ai/claude-code
+    ../../modules/ai/antigravity-cli.nix
     ../../modules/cli/bat.nix
     ../../modules/cli/btop.nix
     ../../modules/cli/zip.nix
