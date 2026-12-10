@@ -16,6 +16,21 @@
     ...
   }: let
     exitNodeAddress = "100.66.79.59";
+    homeSubnet = "192.168.178.0/24";
+
+    # tailscaled looks up accepted routes at priority 5270
+    routeRules = [
+      # Stay on the LAN while at home
+      "-4 rule PLACE to ${homeSubnet} lookup main suppress_prefixlength 0 priority 5200"
+      # Uni routes of a local uni VPN or campus network win
+      "-4 rule PLACE to 134.60.0.0/16 lookup main suppress_prefixlength 0 priority 5200"
+      "-6 rule PLACE to 2001:7c0:3100::/40 lookup main suppress_prefixlength 0 priority 5200"
+      # vpn.uni-ulm.de, so the local uni VPN works while the homelab is down
+      "-4 rule PLACE to 134.60.112.86 lookup main priority 5201"
+      "-6 rule PLACE to 2001:7c0:3100:1005::86 lookup main priority 5201"
+    ];
+    ip = lib.getExe' pkgs.iproute2 "ip";
+    applyRules = action: lib.concatMapStrings (rule: "${ip} ${lib.replaceStrings ["PLACE"] [action] rule} || true\n") routeRules;
     authKeyPath = config.sops.secrets.homelab-vpn.path;
   in {
     services.tailscale = {
@@ -23,6 +38,7 @@
       authKeyFile = authKeyPath;
 
       useRoutingFeatures = "client";
+      extraSetFlags = ["--accept-routes"];
     };
 
     networking.networkmanager = {
@@ -71,6 +87,18 @@
           '';
         }
       ];
+    };
+
+    systemd.services.tailscale-route-rules = {
+      description = "Prefer local routes over accepted Tailscale routes";
+      before = ["tailscaled.service"];
+      wantedBy = ["multi-user.target"];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script = applyRules "del" + applyRules "add";
+      preStop = applyRules "del";
     };
 
     systemd.services."homelab-tailscale-exit-node" = {
