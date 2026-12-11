@@ -1,69 +1,60 @@
 {
-  pkgs,
   lib,
   config,
   ...
-}: let
-  monitorSwitch = pkgs.writeShellApplication {
-    name = "hypr-monitor-switch";
-    runtimeInputs = with pkgs; [
-      hyprland
-      jq
-    ];
-    text = ''
-      INTERNAL="eDP-1"
-      EXTERNAL="HDMI-A-1"
+}: {
+  wayland.windowManager.hyprland.extraConfig =
+    lib.mkIf config.wayland.windowManager.hyprland.enable
+    # lua
+    ''
+      local internal_monitor = "eDP-1"
+      local external_workspace = "10"
+      local workspace_rules = {}
 
-      if hyprctl monitors | grep -q "$EXTERNAL"; then
-        TARGET="$EXTERNAL"
-        hyprctl dispatch dpms off "$INTERNAL"
-      else
-        TARGET="$INTERNAL"
-        hyprctl dispatch dpms on "$INTERNAL"
-      fi
-
-      for i in {1..10}; do
-        hyprctl keyword workspace "$i, monitor:$TARGET"
-      done
-
-      hyprctl workspaces -j | jq -r '.[] | .id' | while read -r ws; do
-        hyprctl dispatch moveworkspacetomonitor "$ws" "$TARGET"
-      done
-    '';
-  };
-
-  monitorListener = pkgs.writeShellApplication {
-    name = "hypr-monitor-listener";
-    runtimeInputs = with pkgs; [
-      socat
-      monitorSwitch
-    ];
-    text = ''
-      socat -U - UNIX-CONNECT:"$XDG_RUNTIME_DIR"/hypr/"$HYPRLAND_INSTANCE_SIGNATURE"/.socket2.sock | while read -r line; do
-        if echo "$line" | grep -q "monitoradded\|monitorremoved"; then
-          hypr-monitor-switch
-        fi
-      done
-    '';
-  };
-in {
-  home.packages = [
-    monitorSwitch
-  ];
-
-  wayland.windowManager.hyprland.settings = lib.mkIf config.wayland.windowManager.hyprland.enable {
-    on._args = [
-      "hyprland.start"
-      (
-        lib.generators.mkLuaInline
-        # lua
-        ''
-          function()
-            hl.exec_cmd("${lib.getExe monitorSwitch}")
-            hl.exec_cmd("${lib.getExe monitorListener}")
+      local function find_target(removed)
+        local removed_name = removed and removed.name
+        local candidates = {}
+        for _, m in ipairs(hl.get_monitors()) do
+          if m.name ~= internal_monitor and m.name ~= removed_name and not m.is_mirror then
+            table.insert(candidates, m.name)
           end
-        ''
-      )
-    ];
-  };
+        end
+        table.sort(candidates)
+        return candidates[1] or internal_monitor
+      end
+
+      local function place_external_workspace(removed)
+        local target = find_target(removed)
+
+        for name, rule in pairs(workspace_rules) do
+          if name ~= target then
+            rule:set_enabled(false)
+          end
+        end
+        if workspace_rules[target] then
+          workspace_rules[target]:set_enabled(true)
+        else
+          workspace_rules[target] = hl.workspace_rule({ workspace = external_workspace, monitor = target })
+        end
+
+        local ws = hl.get_workspace(external_workspace)
+        if ws and not (ws.monitor and ws.monitor.name == target) then
+          hl.dispatch(hl.dsp.workspace.move({ workspace = external_workspace, monitor = target }))
+        end
+      end
+
+      hl.on("hyprland.start", function()
+        place_external_workspace()
+      end)
+      hl.on("config.reloaded", function()
+        place_external_workspace()
+      end)
+      hl.on("monitor.added", function()
+        place_external_workspace()
+      end)
+      hl.on("monitor.layout_changed", function()
+        place_external_workspace()
+      end)
+      hl.on("monitor.removed", place_external_workspace)
+    '';
 }
