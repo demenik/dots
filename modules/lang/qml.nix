@@ -19,10 +19,18 @@
     ...
   }: let
     cfg = config.lang.qml;
-    packages = {
-      qmlls = pkgs.qt6.qtdeclarative;
-      qmllint = pkgs.qt6.qtdeclarative;
-      qmlformat = pkgs.qt6.qtdeclarative;
+    packages = let
+      qml = pkgs.qt6.qtdeclarative;
+      qmlDir = "${qml}/lib/qt-6/qml";
+      # -E: honor QML_IMPORT_PATH from dev shells; -I: Qt's own modules aren't found by default
+      withEnv = name:
+        lib.hiPrio (pkgs.writeShellScriptBin name ''
+          exec "${qml}"/bin/"${name}" -E -I "${qmlDir}" "$@"
+        '');
+    in {
+      qmlls = withEnv "qmlls";
+      qmllint = withEnv "qmllint";
+      qmlformat = qml;
     };
   in
     lib.mkIf cfg.enable {

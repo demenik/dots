@@ -2,10 +2,15 @@
   lib,
   config,
   ...
-}: {
+}: let
+  inherit (config.lang.meta.qml) packages;
+in {
   programs.nixvim = lib.mkIf config.lang.qml.enable {
+    # Absolute paths so unwrapped binaries from project dev shells don't shadow the wrappers
+    lsp.servers.qmlls.config.cmd = [(lib.getExe packages.qmlls)];
+
     plugins.lint.customLinters.qmllint = {
-      cmd = "qmllint";
+      cmd = lib.getExe packages.qmllint;
       args = ["--json" "-"];
       stdin = false;
       append_fname = true;
