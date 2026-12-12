@@ -29,6 +29,15 @@
       diffview = {
         enable = true;
         package = pkgs.vimPlugins.diffview-nvim;
+        lazyLoad.settings.cmd = [
+          "DiffviewOpen"
+          "DiffviewClose"
+          "DiffviewToggleFiles"
+          "DiffviewFocusFiles"
+          "DiffviewRefresh"
+          "DiffviewFileHistory"
+          "DiffviewLog"
+        ];
       };
     };
   };

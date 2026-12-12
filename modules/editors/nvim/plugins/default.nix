@@ -13,6 +13,7 @@
   ];
 
   programs.nixvim = {
+    plugins.lz-n.enable = true;
     plugins.mini.enable = true;
     plugins.web-devicons.enable = true;
 

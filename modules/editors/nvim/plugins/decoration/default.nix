@@ -14,6 +14,16 @@
 
       colorizer = {
         enable = true;
+        lazyLoad.settings.event = "DeferredUIEnter";
+        luaConfig.post =
+          # lua
+          ''
+            for _, win in ipairs(vim.api.nvim_list_wins()) do
+              vim.api.nvim_win_call(win, function()
+                vim.api.nvim_exec_autocmds("FileType", { group = "ColorizerSetup" })
+              end)
+            end
+          '';
         settings = {
           user_default_options = {
             RRGGBBAA = true;

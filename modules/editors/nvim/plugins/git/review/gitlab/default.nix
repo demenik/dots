@@ -12,14 +12,35 @@
 in {
   programs.nixvim = lib.mkIf hasGitlabSecret {
     extraPlugins = [
-      pkgs.vimPlugins.gitlab-nvim
+      {
+        plugin = pkgs.vimPlugins.gitlab-nvim;
+        optional = true;
+      }
     ];
 
-    extraConfigLua = ''
-      require("gitlab").setup({
-        auth_provider = ${import ./auth_provider.nix secretPath}
-      })
-    '';
+    plugins.lz-n.plugins = [
+      {
+        __unkeyed-1 = "gitlab.nvim";
+        event = "DeferredUIEnter";
+        before =
+          # lua
+          ''
+            function()
+              require("lz.n").trigger_load("diffview.nvim")
+            end
+          '';
+        after =
+          # lua
+          ''
+            function()
+              require("gitlab").setup({
+                ---@diagnostic disable-next-line: undefined-global
+                auth_provider = ${import ./auth_provider.nix secretPath}
+              })
+            end
+          '';
+      }
+    ];
 
     userCommands = {
       GitLabReview = {

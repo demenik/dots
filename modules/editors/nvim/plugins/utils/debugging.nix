@@ -1,45 +1,60 @@
 {
   programs.nixvim = {
-    plugins.neotest.enable = true;
-    extraConfigLua =
-      # lua
-      ''
-        -- require("neotest").setup({
-        --   adapters = {
-        --     require("rustaceanvim.neotest")
-        --   },
-        -- })
-      '';
+    plugins = {
+      neotest = {
+        enable = true;
+        lazyLoad.settings = {
+          cmd = "Neotest";
+          keys = [
+            {
+              __unkeyed-1 = "<leader>tt";
+              __unkeyed-2.__raw = "function() require('neotest').run.run() end";
+              desc = "Run nearest test";
+            }
+            {
+              __unkeyed-1 = "<leader>tT";
+              __unkeyed-2.__raw = "function() require('neotest').run.run { strategy = 'dap' } end";
+              desc = "Debug nearest test";
+            }
+            {
+              __unkeyed-1 = "<leader>ta";
+              __unkeyed-2.__raw = "function() require('neotest').run.run(vim.fn.expand '%') end";
+              desc = "Run all tests in file";
+            }
+          ];
+        };
+      };
 
-    plugins.dap = {
-      enable = true;
+      dap = {
+        enable = true;
 
-      signs = {
-        dapBreakpoint = {
-          text = "";
-          texthl = "DiagnosticError";
-          numhl = "DapBreakpoint";
-        };
-        dapBreakpointCondition = {
-          text = "";
-          texthl = "DiagnosticWarn";
-          numhl = "DiagnosticWarn";
-        };
-        dapLogPoint = {
-          text = "󱂅";
-          texthl = "Comment";
-          numhl = "Comment";
-        };
-        dapStopped = {
-          text = "";
-          texthl = "IncSearch";
-          linehl = "CursorLine";
-          numhl = "IncSearch";
-        };
-        dapBreakpointRejected = {
-          text = "";
-          texthl = "DiagnosticError";
-          numhl = "DiagnosticError";
+        signs = {
+          dapBreakpoint = {
+            text = "";
+            texthl = "DiagnosticError";
+            numhl = "DapBreakpoint";
+          };
+          dapBreakpointCondition = {
+            text = "";
+            texthl = "DiagnosticWarn";
+            numhl = "DiagnosticWarn";
+          };
+          dapLogPoint = {
+            text = "󱂅";
+            texthl = "Comment";
+            numhl = "Comment";
+          };
+          dapStopped = {
+            text = "";
+            texthl = "IncSearch";
+            linehl = "CursorLine";
+            numhl = "IncSearch";
+          };
+          dapBreakpointRejected = {
+            text = "";
+            texthl = "DiagnosticError";
+            numhl = "DiagnosticError";
+          };
         };
       };
     };
@@ -80,22 +95,6 @@
         key = "<leader>tr";
         action.__raw = "function() require('dap').repl.toggle() end";
         options.desc = "Toggle Debug REPL";
-      }
-
-      {
-        key = "<leader>tt";
-        action.__raw = "function() require('neotest').run.run() end";
-        options.desc = "Run nearest test";
-      }
-      {
-        key = "<leader>tT";
-        action.__raw = "function() require('neotest').run.run { strategy = 'dap' } end";
-        options.desc = "Debug nearest test";
-      }
-      {
-        key = "<leader>ta";
-        action.__raw = "function() require('neotest').run.run(vim.fn.expand '%') end";
-        options.desc = "Run all tests in file";
       }
     ];
   };

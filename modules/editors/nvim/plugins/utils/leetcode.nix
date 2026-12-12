@@ -8,6 +8,10 @@
 
     plugins.leetcode = {
       enable = true;
+      lazyLoad.settings = {
+        cmd = "Leet";
+        lazy.__raw = ''vim.fn.argv(0, -1) ~= "leetcode.nvim"'';
+      };
       settings = {
         storage.home = "~/dev/leetcode/";
         picker.provider = "fzf-lua";

@@ -19,7 +19,10 @@
     };
 
     plugins = {
-      crates.enable = true;
+      crates = {
+        enable = true;
+        lazyLoad.settings.event = "BufRead Cargo.toml";
+      };
 
       rustaceanvim = {
         enable = false;
