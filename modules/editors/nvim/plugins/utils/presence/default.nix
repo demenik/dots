@@ -7,6 +7,7 @@
     {
       plugins.cord = {
         enable = true;
+        lazyLoad.settings.event = "DeferredUIEnter";
         settings = {
           editor.tooltip = "Neovim";
           timestamp.shared = true;

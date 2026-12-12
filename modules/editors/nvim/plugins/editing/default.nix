@@ -11,6 +11,7 @@
     plugins = {
       nvim-autopairs = {
         enable = true;
+        lazyLoad.settings.event = "InsertEnter";
         settings = {
           mapBs = false;
           checkTs = true;
