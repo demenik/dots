@@ -12,11 +12,16 @@
   pythonEnv = pkgs.python3.withPackages (ps: cfg.pythonPackages);
   giTypelib = lib.makeSearchPath "lib/girepository-1.0" cfg.giPackages;
 
-  # noctalia is built against nixpkgs-noctalia and cannot load the system's newer mesa
-  noctaliaMesa = inputs.nixpkgs-noctalia.legacyPackages.${pkgs.stdenv.hostPlatform.system}.mesa;
+  # noctalia is built against nixpkgs-noctalia and cannot load the system's newer
+  # mesa or Qt plugins, so provide matching builds of both
+  noctaliaPkgs = inputs.nixpkgs-noctalia.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+  noctaliaMesa = noctaliaPkgs.mesa;
+  # Without a loadable qt6ct, Qt falls back to the hicolor icon theme
+  noctaliaQt6ct = noctaliaPkgs.qt6Packages.qt6ct;
 
   wrapArgs = [
     "--set __EGL_VENDOR_LIBRARY_FILENAMES ${noctaliaMesa}/share/glvnd/egl_vendor.d/50_mesa.json"
+    "--prefix QT_PLUGIN_PATH : ${noctaliaQt6ct}/${noctaliaPkgs.qt6Packages.qtbase.qtPluginPrefix}"
 
     (
       let
