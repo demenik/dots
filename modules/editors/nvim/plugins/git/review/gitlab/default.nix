@@ -21,7 +21,7 @@ in {
     plugins.lz-n.plugins = [
       {
         __unkeyed-1 = "gitlab.nvim";
-        event = "DeferredUIEnter";
+        lazy = true;
         before =
           # lua
           ''
@@ -47,6 +47,7 @@ in {
         desc = "Start a GitLab MR review for the current branch";
         command.__raw = ''
           function()
+            require("lz.n").trigger_load("gitlab.nvim")
             require("gitlab").review()
           end
         '';
