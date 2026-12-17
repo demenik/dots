@@ -43,13 +43,13 @@
 
         claude = mkLobeIcon {
           icon = "claude-color";
-          version = "1.106.0";
+          version = "1.107.0";
           hash = "sha256-oxAfMEehGaoRglrZNpUQ8MRyQoyMUtQg4xvGLbRKg2Q=";
         };
 
         opencode = mkLobeIcon {
           icon = "opencode";
-          version = "1.106.0";
+          version = "1.107.0";
           hash = "sha256-fPpunWcm98n6JsfZrvDf7FLSChNzgEVDQPMPEsy/0wI=";
           fill = "#fafafa";
         };

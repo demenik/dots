@@ -5,7 +5,7 @@ in {
     (final: prev: {
       herdr-auto-title = final.buildGoModule (finalAttrs: {
         pname = "herdr-auto-title";
-        version = "0.26.0";
+        version = "0.26.1";
 
         passthru.fmUpdate = {
           inherit (finalAttrs) version;
@@ -16,7 +16,7 @@ in {
           owner = "kryptamine";
           repo = "herdr-auto-title";
           rev = "v${finalAttrs.version}";
-          hash = "sha256-+5kG8Vy+YwP+Dlb5UCMoIivH0W1ITohyPyvpbGd0CR0=";
+          hash = "sha256-VLmw3rQbGfaz9x+fyM6QvbMV7kCyOE/W1AmGAON3jkI=";
         };
 
         vendorHash = "sha256-UfIpYaA2eIRl29fhi7ESEoHEsyiXmEZ4MO78T0Q6OCs=";

@@ -6,8 +6,8 @@
       cavemanSkillSrc = prev.fetchFromGitHub {
         owner = "JuliusBrussee";
         repo = "caveman";
-        rev = "a8c62ab1661162dab985d7a0473a1d0ee122624c";
-        hash = "sha256-2YNoNW8xiLZlR5CpOPGbeXWcUa+RSP54ovk0v1p0jyw=";
+        rev = "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97";
+        hash = "sha256-Hra/NLY0SHebQ/UtflCmbmQ2+jGlYnNFcRpi0lqNTpE=";
       };
     })
   ];
