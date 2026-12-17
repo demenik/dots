@@ -107,10 +107,12 @@
 
     ai.mcp.zotero = {
       type = "local";
-      command = [(lib.getExe' pkgs.uv "uvx") "--python" (lib.getExe pkgs.python3) "zotero-mcp-server"];
+      command = [(lib.getExe' pkgs.uv "uvx") "--python" (lib.getExe pkgs.python3) "--from" "zotero-mcp-server[pdf]" "zotero-mcp-server"];
       env = {
         ZOTERO_LOCAL.text = "true";
         UV_PYTHON_DOWNLOADS.text = "never";
+        # PyMuPDF wheels (pdf extra, needed for creating annotations) link against libstdc++
+        LD_LIBRARY_PATH.text = lib.makeLibraryPath [pkgs.stdenv.cc.cc.lib];
       };
     };
 
