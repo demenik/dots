@@ -29,6 +29,7 @@
     ../../modules/wm/.shells/noctalia
 
     ../../modules/services/nextcloud-mount.nix
+    ../../modules/services/syncthing-music.nix
     ../../modules/services/vpn/homelab.nix
     ../../modules/services/vpn/uni-ulm.nix
 
