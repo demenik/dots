@@ -59,8 +59,31 @@
             fi
           }
 
+          # Lyrics files Spicy Lyrics looks up next to a track
+          lyrics_exts=(ttml elrc lrc)
+
+          # Hard links keep lyrics edits in sync without re-running.
+          # Checked by inode, as tools like Syncthing replace files on change
+          link_lyrics() {
+            local ext
+            for ext in "''${lyrics_exts[@]}"; do
+              if [[ -e $1.$ext ]]; then
+                [[ $1.$ext -ef $2.$ext ]] && continue
+                mkdir -p "$(dirname "$2")"
+                if ln -f "$1.$ext" "$2.$ext"; then
+                  echo "Linked: $1.$ext"
+                else
+                  echo "Failed to link: $1.$ext" >&2
+                fi
+              elif [[ -e $2.$ext ]]; then
+                rm -f "$2.$ext"
+                echo "Removed: $2.$ext"
+              fi
+            done
+          }
+
           sync_source() {
-            local dir=$2 dest="$out/$1" f m rel base
+            local dir=$2 dest="$out/$1" f m rel base ext
             if [[ ! -d $dir ]]; then
               echo "Skipping missing source: $dir" >&2
               return
@@ -72,17 +95,20 @@
               if [[ ! -e $m || $(stat -c %Y "$f") != $(stat -c %Y "$m") ]]; then
                 convert "$f" "$m"
               fi
+              link_lyrics "''${f%.flac}" "''${m%.m4a}"
             done < <(find "$dir" -type f -name '*.flac' -not -name '.*' -print0)
 
             [[ -d $dest ]] || return 0
+            local patterns=(-name '*.m4a')
+            for ext in "''${lyrics_exts[@]}"; do patterns+=(-o -name "*.$ext"); done
             while IFS= read -r -d "" m; do
               rel=''${m#"$dest"/}
-              base="$dir/''${rel%.m4a}"
+              base="$dir/''${rel%.*}"
               if [[ ! -e $base.flac ]]; then
                 rm -f "$m"
                 echo "Removed: $m"
               fi
-            done < <(find "$dest" -type f -name '*.m4a' -print0)
+            done < <(find "$dest" -type f \( "''${patterns[@]}" \) -print0)
             find "$dest" -mindepth 1 -type d -empty -delete
           }
 
