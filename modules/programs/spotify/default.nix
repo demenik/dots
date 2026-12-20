@@ -1,6 +1,8 @@
 {
   name = "spotify";
 
+  modules = [./flac-mirror.nix];
+
   moduleConfig = {
     wm.windowrules = [
       {
