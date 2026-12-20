@@ -12,6 +12,52 @@
     ];
   };
 
+  overlays.home = [
+    (final: prev: {
+      spicy-lyrics = final.stdenvNoCC.mkDerivation (finalAttrs: {
+        pname = "spicy-lyrics";
+        version = "93a864c0e06b8ad6550bfce9388d96f1235316c9";
+
+        passthru.fmUpdate = {
+          inherit (finalAttrs) version;
+          script = "${final.lib.getExe final.gitMinimal} ls-remote https://github.com/demenik/spicy-lyrics refs/heads/local-lyrics-files";
+        };
+
+        src = final.fetchzip {
+          url = "https://github.com/demenik/spicy-lyrics/archive/${finalAttrs.version}.tar.gz";
+          hash = "sha256-b2o9PhgmGy8Lx1n3jcJeFtXv8cnws0g0xqPdki+4oh4=";
+        };
+
+        # Not auto-updatable: changes whenever bun.lock does.
+        node_modules = final.stdenvNoCC.mkDerivation {
+          pname = "${finalAttrs.pname}-node-modules";
+          inherit (finalAttrs) version src;
+          nativeBuildInputs = [final.bun];
+          impureEnvVars = final.lib.fetchers.proxyImpureEnvVars;
+          dontConfigure = true;
+          buildPhase = ''
+            export HOME=$TMPDIR
+            bun install --frozen-lockfile --ignore-scripts --no-progress
+          '';
+          installPhase = ''cp -R node_modules "$out"'';
+          dontFixup = true;
+          outputHash = "sha256-sMw8AG9Uh8w/B02mwBW3wO2We7FFNWmNM/NzaTyeulE=";
+          outputHashMode = "recursive";
+        };
+
+        nativeBuildInputs = [final.nodejs];
+        env.SPICETIFY_SKIP = "true";
+        buildPhase = ''
+          export HOME=$TMPDIR
+          cp -R ${finalAttrs.node_modules} node_modules
+          chmod -R u+w node_modules
+          node node_modules/@spicemod/creator/dist/bin.mjs build
+        '';
+        installPhase = ''install -Dm644 dist/spicy-lyrics.js -t "$out"'';
+      });
+    })
+  ];
+
   home = {
     pkgs,
     inputs,
@@ -39,7 +85,10 @@
         playNext
         volumePercentage
         allOfArtist
-        spicyLyrics
+        {
+          src = "${pkgs.spicy-lyrics}";
+          name = "spicy-lyrics.js";
+        }
       ];
 
       theme = lib.mkIf (config.theme.type == "colorScheme") spicePkgs.themes.catppuccin;
