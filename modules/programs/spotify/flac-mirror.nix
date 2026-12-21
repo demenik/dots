@@ -24,11 +24,151 @@
   }: let
     cfg = config.spotify.flacMirror;
 
+    # ffmpeg only writes the tags it knows as iTunes atoms and drops the rest,
+    # so tags and cover art are copied by mutagen instead
+    copyTags =
+      pkgs.writers.writePython3Bin "spotify-flac-mirror-tags" {
+        libraries = [pkgs.python3Packages.mutagen];
+        flakeIgnore = ["E203" "E501" "W503"];
+      }
+      # python
+      ''
+        import base64
+        import sys
+
+        from mutagen.flac import FLAC, Picture
+        from mutagen.mp4 import MP4, MP4Cover, MP4FreeForm
+
+        # Vorbis comments with a dedicated iTunes atom, everything else is
+        # stored as a freeform atom like Picard and foobar2000 do
+        TEXT = {
+            "title": "\xa9nam",
+            "artist": "\xa9ART",
+            "albumartist": "aART",
+            "album artist": "aART",
+            "album": "\xa9alb",
+            "composer": "\xa9wrt",
+            "date": "\xa9day",
+            "genre": "\xa9gen",
+            "comment": "\xa9cmt",
+            "description": "desc",
+            "grouping": "\xa9grp",
+            "lyrics": "\xa9lyr",
+            "unsyncedlyrics": "\xa9lyr",
+            "copyright": "cprt",
+            "encodedby": "\xa9too",
+            "work": "\xa9wrk",
+            "movementname": "\xa9mvn",
+            "titlesort": "sonm",
+            "artistsort": "soar",
+            "albumsort": "soal",
+            "albumartistsort": "soaa",
+            "composersort": "soco",
+        }
+        PAIRS = {
+            "tracknumber": ("trkn", ("tracktotal", "totaltracks")),
+            "discnumber": ("disk", ("disctotal", "totaldiscs")),
+        }
+        COVER_FORMATS = {
+            "image/jpeg": MP4Cover.FORMAT_JPEG,
+            "image/jpg": MP4Cover.FORMAT_JPEG,
+            "image/png": MP4Cover.FORMAT_PNG,
+        }
+        FRONT_COVER = 3
+
+
+        def to_int(value):
+            try:
+                return int(value.strip() or 0)
+            except ValueError:
+                return None
+
+
+        def collect(flac):
+            """Group the Vorbis comments by lowercase key, keeping the original
+            spelling of the first occurrence for freeform atoms"""
+            tags = {}
+            for key, value in list.__iter__(flac.tags or []):
+                tags.setdefault(key.lower(), (key, []))[1].append(value)
+            return tags
+
+
+        def covers(flac, tags):
+            pictures = list(flac.pictures)
+            for value in tags.pop("metadata_block_picture", (None, []))[1]:
+                try:
+                    pictures.append(Picture(base64.b64decode(value)))
+                except Exception:
+                    print(
+                        f"Ignoring invalid embedded picture in {sys.argv[1]}", file=sys.stderr
+                    )
+            pictures.sort(key=lambda p: p.type != FRONT_COVER)
+            return [
+                MP4Cover(p.data, COVER_FORMATS[p.mime.lower()])
+                for p in pictures
+                if p.mime.lower() in COVER_FORMATS
+            ]
+
+
+        def pair(tags, key, total_keys):
+            """Parse "3/12" or a number with a separate total tag"""
+            number, _, total = tags[key][1][0].partition("/")
+            total_key = next((k for k in total_keys if k in tags), None)
+            if not total and total_key:
+                total = tags[total_key][1][0]
+            else:
+                total_key = None
+            number, total = to_int(number), to_int(total)
+            if number is None or total is None:
+                return None
+            del tags[key]
+            if total_key:
+                del tags[total_key]
+            return [(number, total)]
+
+
+        def main():
+            flac = FLAC(sys.argv[1])
+            mp4 = MP4(sys.argv[2])
+            if mp4.tags is None:
+                mp4.add_tags()
+            mp4.tags.clear()
+
+            tags = collect(flac)
+            if art := covers(flac, tags):
+                mp4["covr"] = art
+
+            for key, (atom, total_keys) in PAIRS.items():
+                if key in tags and (value := pair(tags, key, total_keys)):
+                    mp4[atom] = value
+
+            if "bpm" in tags and (bpm := to_int(tags["bpm"][1][0])) is not None:
+                mp4["tmpo"] = [bpm]
+                del tags["bpm"]
+
+            if tags.get("compilation", (None, [""]))[1][0] in ("0", "1"):
+                mp4["cpil"] = tags.pop("compilation")[1][0] == "1"
+
+            for lower, (key, values) in tags.items():
+                atom = TEXT.get(lower)
+                if atom and atom not in mp4:
+                    mp4[atom] = values
+                else:
+                    mp4["----:com.apple.iTunes:" + key] = [
+                        MP4FreeForm(v.encode()) for v in values
+                    ]
+
+            mp4.save()
+
+
+        main()
+      '';
+
     # The Linux Spotify client only reads tags from MP3/MP4 files, so FLACs are
     # mirrored as lossless ALAC in .m4a
     flacMirror = pkgs.writeShellApplication {
       name = "spotify-flac-mirror";
-      runtimeInputs = with pkgs; [coreutils findutils ffmpeg-headless inotify-tools];
+      runtimeInputs = with pkgs; [coreutils findutils ffmpeg-headless inotify-tools copyTags];
       text =
         # bash
         ''
@@ -39,17 +179,13 @@
           declare -A sources=()
           for arg in "$@"; do sources[''${arg%%=*}]=$(abs "''${arg#*=}"); done
 
-          encode() {
-            ffmpeg -nostdin -v error -y -i "$1" -map 0:a "''${@:3}" -c:a alac \
-              -movflags +faststart -f ipod "$2"
-          }
-
           convert() {
             local tmp
             tmp="$(dirname "$2")/.$(basename "$2").part"
             mkdir -p "$(dirname "$2")"
-            if encode "$1" "$tmp" -map '0:v:0?' -c:v copy -disposition:v attached_pic ||
-              encode "$1" "$tmp"; then
+            if ffmpeg -nostdin -v error -y -i "$1" -map 0:a -map_metadata -1 -c:a alac \
+              -movflags +faststart -f ipod "$tmp" &&
+              spotify-flac-mirror-tags "$1" "$tmp"; then
               touch -r "$1" "$tmp"
               mv -f "$tmp" "$2"
               echo "Converted: $1"
