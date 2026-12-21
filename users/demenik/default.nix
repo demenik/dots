@@ -112,7 +112,7 @@
 
             run_if_not_running "${config.browser.windowClass}" "${config.browser.command}"
             run_if_not_running "vesktop" "${lib.getExe pkgs.vesktop}"
-            run_if_not_running "spotify" "${lib.getExe config.programs.spicetify.spicedSpotify}"
+            run_if_not_running "spotify-wrap" "${lib.getExe config.programs.spicetify.spicedSpotify}"
           '';
         });
       }
