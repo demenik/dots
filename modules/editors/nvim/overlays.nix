@@ -99,8 +99,8 @@
           src = final.fetchFromGitHub {
             owner = "dlyongemallo";
             repo = "diffview.nvim";
-            rev = "76972ae7d095a7566839fc86261a619890c42521";
-            hash = "sha256-IJOEFgmbCfoxbn88nXto8GRMJpGDvPjnnQYxOdUm2nA=";
+            rev = "2744746b017a2c0e2e8a29323d616ed551997f54";
+            hash = "sha256-rn5qv2upKUbwCoI8GCfX92TvyWiSJSFE2h+12cIsZw8=";
           };
           doCheck = false;
         };

@@ -5,7 +5,7 @@
     (final: prev: {
       zotero-bin = final.stdenv.mkDerivation (finalAttrs: {
         pname = "zotero-bin";
-        version = "10.0.11";
+        version = "11.0";
 
         passthru.fmUpdate = {
           inherit (finalAttrs) version;
@@ -14,7 +14,7 @@
 
         src = final.fetchurl {
           url = "https://download.zotero.org/client/release/${finalAttrs.version}/Zotero-${finalAttrs.version}_linux-x86_64.tar.xz";
-          hash = "sha256-XoZwbY5vMm0tiOP2V/SmABI1my0W8qrhzT5oYyCy3Hc=";
+          hash = "sha256-twGzocI1AJghFySofcOdyxXjcEaugYtf9wENe1RUB7o=";
         };
 
         nativeBuildInputs = with final; [
