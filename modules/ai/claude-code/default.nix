@@ -46,6 +46,7 @@
       settings = {
         editorMode = "vim";
         spinnerTipsEnabled = false;
+        remoteControlAtStartup = true;
 
         spellcheck = {
           enabled = true;
